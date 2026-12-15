@@ -33,7 +33,17 @@ const fill=(selector,value)=>{el(selector).value=value};
   assert.equal(el('#readQuestion'),null);
   assert.equal(el('#quickReview').disabled,true);
   assert.equal(JSON.parse(w.localStorage.getItem('junjun_math_v12')).settings.autoRead,false);
-  assert.match(el('#version').textContent,/Build020/);
+  assert.match(el('#version').textContent,/Build021/);
+  assert.equal(el('#crewDock').children.length,4);
+  for(const kind of ['cat','bun','panda','pup']){
+    click('[data-pet="'+kind+'"]');
+    assert.equal(el('#crewGame').dataset.kind,kind);
+    assert.equal(el('#crewDock [aria-pressed="true"]').dataset.pet,kind);
+    assert.equal(JSON.parse(w.localStorage.getItem('junjun_math_v12')).settings.buddy,kind);
+    click('#captain');assert.ok(el('#crewStage.cr-toss'));
+    click('#sidekick');assert.ok(!el('#crewStage.cr-toss'));
+    assert.equal(JSON.parse(w.localStorage.getItem('junjun_math_v12')).stats.stars,123);
+  }
   click('#exploreStart');click('#exploreCheck');assert.match(el('#exploreFeedback').textContent,/先填/);
   click('[data-explore-level="3"]');fill('#createA','3');fill('#createB','4');fill('#createC','2');click('#createPuzzle');
   assert.match(el('.explore-prompt').textContent,/🍎＋🍎＝6/);
@@ -53,12 +63,14 @@ const fill=(selector,value)=>{el(selector).value=value};
   const engine=new engineModule.namespace.LearningEngine({state:JSON.parse(w.localStorage.getItem('junjun_math_v12'))});
   const q=engine.catalog.find(q=>q.prompt===el('#questionText').textContent);assert.ok(q);
   click(`[data-option="${(q.answer+1)%q.options.length}"]`);
+  assert.equal(el('#crewGame').dataset.mood,'retry');
   if(!el('#checkpointCard').classList.contains('hidden')){
     click('#checkpointCheck');assert.match(el('#checkpointFeedback').textContent,/先填写/);
     const cp=tutorModule.namespace.buildTutor(q,{stage:'guided'}).checkpoint;
     fill('#checkpointInput',String(cp.answer));click('#checkpointCheck');
   }
   click(`[data-option="${q.answer}"]`);click('[data-reflection="reading"]');
+  assert.equal(el('#crewGame').dataset.mood,'recover');
   assert.match(el('#reflectionSaved').textContent,/已记下/);
   assert.match(el('#coachingCard').textContent,/先找条件/);
   fill('#coachFirst','苹果的值已经知道');fill('#coachSecond','问最后一个图案是多少');click('#coachSave');
@@ -148,6 +160,6 @@ const fill=(selector,value)=>{el(selector).value=value};
   assert.equal(el('[data-equation-field="op"]').disabled,true);
   assert.equal(el('[data-equation-field="result"]').disabled,true);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({result:'PASS',tests:['Build020 startup and catalog self-test','Build009 preservation','three-level creation and step hints','notes and HTML escaping','correction checkpoint','targeted reading coaching','independent variant entry and report','open multiple-answer and missing-condition flows','stepwise manipulative substitution','balance buttons and palette','simulated pointer drag and cleanup','undo and resume','manipulative report separate from game scores','keyboard focus'],visualRendering:'separately tested by tests/browser.cjs'},null,2));
+  console.log(JSON.stringify({result:'PASS',tests:['Build021 startup and catalog self-test','Build009 preservation','three-level creation and step hints','notes and HTML escaping','correction checkpoint','targeted reading coaching','independent variant entry and report','open multiple-answer and missing-condition flows','stepwise manipulative substitution','balance buttons and palette','simulated pointer drag and cleanup','undo and resume','manipulative report separate from game scores','keyboard focus'],visualRendering:'separately tested by tests/browser.cjs'},null,2));
   w.close();
 })().catch(error=>{w.close();console.error(error);process.exit(1)});

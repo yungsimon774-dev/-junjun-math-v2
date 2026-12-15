@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#2468e8">
   <title>峻峻数学大冒险 V12</title>
-  <link rel="manifest" href="./manifest.json?v=120200">
-  <link rel="stylesheet" href="./v12-style.css?v=120200">
+  <link rel="manifest" href="./manifest.json?v=120210">
+  <link rel="stylesheet" href="./v12-style.css?v=120210">
 </head>
 <body>
   <div class="sky" aria-hidden="true">
@@ -26,20 +26,27 @@
         <div><b>峻峻</b><small id="profileLevel">数学探索者</small></div>
       </div>
       <div id="orbit" aria-hidden="true"></div><div class="brand">
-        <small>峻峻</small>
+
         <h1>数学大冒险</h1>
-        <span id="version">V12长期版 · Build020 · 二上同步版</span>
+
       </div>
       <div class="hero-actions">
         <button id="voiceTest" aria-label="试听普通话">🔊<span>普通话</span></button>
         <button id="settingsBtn" aria-label="学习设置">⚙️<span>设置</span></button>
       </div>
+      <div id="crewStage">
+        <button id="captain" aria-label="点小队长，把网球抛给搭档"></button>
+        <button type="button" id="crewTalk" aria-label="抛球给搭档"><strong id="crewName"></strong><span id="crewSpeech" aria-live="polite"></span></button>
+        <button id="sidekick"></button>
+      </div>
+      <div class="cr-pick"><b>选搭档</b><div id="crewDock" role="group" aria-label="选择闯关搭档"></div></div>
       <div class="stats">
         <div><span>⭐</span><b id="statStars">0</b><small>星星</small></div>
         <div><span>🎯</span><b id="statAccuracy">—</b><small>首次正确</small></div>
         <div><span>🧠</span><b id="statMastery">—</b><small><span id="scopeStat">同步进度</span></small></div>
         <button type="button" id="quickReview" disabled><span aria-hidden="true">🔁</span><b id="statDue">0</b><small id="dueLabel">待复习</small></button>
       </div>
+      <span id="version">V12长期版 · Build021 · 星球搭档版</span>
       <div id="voiceStatus" class="voice-status">正在检测普通话系统语音…</div>
     </header>
 
@@ -157,8 +164,10 @@
         <div id="stageRail" class="stage-rail"></div>
         <div class="progress-track"><i id="gameProgress"></i></div>
         <div class="question-box">
-          <span class="robot">🤖</span>
-          <small id="questionSkill">知识点</small>
+          <section class="cr-partner">
+            <button id="crewGame" type="button"></button>
+            <span><b id="crewLine" role="status"></b><small id="questionSkill">知识点</small></span>
+          </section>
           <div id="questionText">题目</div><div id="imageTask"></div>
         </div>
 
@@ -237,14 +246,14 @@
     </section>
   </div>
 
-  <script src="./v12-config.js?v=120200"></script>
-  <script src="./courses.js?v=120200"></script>
-  <script src="./v12-bank-foundation.js?v=120200"></script>
-  <script src="./v12-bank-application.js?v=120200"></script>
-  <script src="./v12-bank-visual.js?v=120200"></script>
-  <script src="./v12-bank-symbol.js?v=120200"></script>
-  <script src="./v12-bank-life.js?v=120200"></script>
-  <script src="./v12-skill-map.js?v=120200"></script>
-  <script type="module" src="./v12-app.js?v=120200"></script>
+  <script src="./v12-config.js?v=120210"></script>
+  <script src="./courses.js?v=120210"></script>
+  <script src="./v12-bank-foundation.js?v=120210"></script>
+  <script src="./v12-bank-application.js?v=120210"></script>
+  <script src="./v12-bank-visual.js?v=120210"></script>
+  <script src="./v12-bank-symbol.js?v=120210"></script>
+  <script src="./v12-bank-life.js?v=120210"></script>
+  <script src="./v12-skill-map.js?v=120210"></script>
+  <script type="module" src="./v12-app.js?v=120210"></script>
 </body>
 </html>

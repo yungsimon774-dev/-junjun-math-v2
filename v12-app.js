@@ -1,21 +1,23 @@
-import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120200';
-import {mountVertical} from './v12-vertical-view.js?v=120200';
-import {restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120200';
-import {equationPlan,checkEquationPlan} from './v12-equation.js?v=120200';
-import {V12Store,today} from "./v12-store.js?v=120200";
-import {SchoolEngine,chapters} from './v12-term.js?v=120200';
-import {picture,projection,pilot,planet,mountDiscovery} from './v12-art.js?v=120200';
-import {levels} from './v12-practice.js?v=120200';
-import {answerDescriptor,compareAnswer,normalizeExpression} from "./v12-engine.js?v=120200";
-import {buildTutor,escapeHTML} from "./v12-tutor.js?v=120200";
+import {mountCrew} from './v12-crew.js?v=120210';
+let crew;
+import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120210';
+import {mountVertical} from './v12-vertical-view.js?v=120210';
+import {restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120210';
+import {equationPlan,checkEquationPlan} from './v12-equation.js?v=120210';
+import {V12Store,today} from "./v12-store.js?v=120210";
+import {SchoolEngine,chapters} from './v12-term.js?v=120210';
+import {picture,projection,pilot,planet,mountDiscovery} from './v12-art.js?v=120210';
+import {levels} from './v12-practice.js?v=120210';
+import {answerDescriptor,compareAnswer,normalizeExpression} from "./v12-engine.js?v=120210";
+import {buildTutor,escapeHTML} from "./v12-tutor.js?v=120210";
 
-import {independentSummary,REFLECTIONS,reflectionSummary} from "./v12-progress.js?v=120200";
-import {createExploration,checkExploration} from "./v12-explore.js?v=120200";
+import {independentSummary,REFLECTIONS,reflectionSummary} from "./v12-progress.js?v=120210";
+import {createExploration,checkExploration} from "./v12-explore.js?v=120210";
 
-import {verificationLabel} from "./v12-verification.js?v=120200";
-import {createOpenChallenge,checkOpenChallenge} from "./v12-open.js?v=120200";
-import {mountLab} from "./v12-lab-view.js?v=120200";
-import {initOffline} from "./v12-offline.js?v=120200";
+import {verificationLabel} from "./v12-verification.js?v=120210";
+import {createOpenChallenge,checkOpenChallenge} from "./v12-open.js?v=120210";
+import {mountLab} from "./v12-lab-view.js?v=120210";
+import {initOffline} from "./v12-offline.js?v=120210";
 
 const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
@@ -376,6 +378,7 @@ function showItem(){
   $("#questionCount").textContent=`${itemIndex+1}/${session.items.length}`;
   $("#gameProgress").style.width=itemIndex/session.items.length*100+"%";
   renderStageRail(item.stage);
+  crew.react(item.example?"teach":"ready",itemIndex);
   $("#questionSkill").textContent=`${q.kind||q.kindName} · ${stageMeta(item.stage)[1]}阶段`;
   $("#questionText").textContent=q.prompt;
   $("#gameCard").classList.toggle("illustrated",!!q.fig);
@@ -456,6 +459,7 @@ function feedbackTutorHTML(q){
   return `<div class="feedback-solution">${diagram}<b>${escapeHTML(lesson.title)}</b>${steps.map(step=>`<span>${escapeHTML(step)}</span>`).join("")}</div>`;
 }
 function showTutor(reveal=false){
+  crew.react(retrying?"retry":"hint");
   const item=session.items[itemIndex];
   const mistakeEntry=!reveal?firstWrongEntry:null;
   const mistakeReason=mistakeEntry?engine.classifyError(item.question,mistakeEntry):"";
@@ -641,6 +645,8 @@ function finalizeAnswer({firstCorrect,recovered,entry}){
   const updated=engine.recordResult(item,result);
   sessionResults.push({skillId:q.skillId,firstCorrect,recovered,stage:item.stage,qid:q.qid,elapsedMs:Math.max(0,Math.min(600000,result.elapsedMs))});
   revealCorrect(entry,firstCorrect||recovered);
+  crew.react(firstCorrect?"win":recovered?"recover":"learn",itemIndex);
+  $("#gameProgress").style.width=(itemIndex+1)/session.items.length*100+"%";
   disableAnswers();
   if(firstCorrect||recovered)$("#gameCard").classList.add("solved");
   if(firstCorrect){
@@ -723,6 +729,7 @@ function finishSession(){
   $("#imageTask").innerHTML="";
   $("#gameProgress").style.width="100%";
   $("#stageRail").innerHTML="";
+  crew.react("finish");
   $("#questionSkill").textContent="本轮学习完成";
   $("#questionText").innerHTML=`🏆 闯关成功<br><small>首次答对 ${firstCorrect}/${total} · 自主纠错 ${recovered}题</small>`;
   $("#checkpointCard").classList.add("hidden");
@@ -768,7 +775,7 @@ function showSettings(){
     </div></div>
     ${toggleSetting("equationPractice","列式并计算","适合列式的题填写完整算式；其他题沿用答题方式设置",settings.equationPractice)}
     ${toggleSetting("firstRetry","答错先自己改一次","第一次答错不马上公布答案",settings.firstRetry)}
-    ${toggleSetting("motion","星球动画","关闭后，米粒和星球会停下来",settings.motion!==false)}
+    ${toggleSetting("motion","角色与星球动画","关闭后保留搭档和提示，暂停动作",settings.motion!==false)}
     ${toggleSetting("sound","朗读与答题音效","关闭后完全静音",settings.sound)}
     ${toggleSetting("focusMode","学习时专注模式","进入题目后收起顶部大图",settings.focusMode)}
   </div>`);
@@ -1148,7 +1155,7 @@ function leaveScope(){
   return true;
 }
 function setupTerm(){
-  $("#pilot").innerHTML=pilot();
+  crew=mountCrew(store,renderTerm);
   $("#orbit").innerHTML=`<div class="orbit-planet">${planet()}</div><div class="orbit-comet">☄</div><i>✦</i><i>✦</i><i>✧</i>`;
   $("#limit").innerHTML=chapters.map(c=>`<option value="${c.unit}">第 ${c.unit} 单元 · ${c.title}</option>`).join("");
   $("#limit").onchange=e=>{
@@ -1181,7 +1188,12 @@ function renderTerm(){
   document.body.classList.toggle("yearOne",!engine.sync);
   $("#limit").value=engine.limit;
 
-  $("#focusTitle").textContent=engine.sync?"米粒领航 · 二上同步":"米粒领航 · 一年级";
+  crew.sync();
+  if($("#pilot").dataset.kind!==crew.active().kind){
+    $("#pilot").dataset.kind=crew.active().kind;
+    $("#pilot").innerHTML=crew.active().kind==="pup"?pilot():crew.portrait();
+  }
+  $("#focusTitle").textContent=crew.active().name+"领航 · "+(engine.sync?"二上同步":"一年级");
   $("#planChoices").lastElementChild.title=engine.limit<8?chapters[engine.limit].title:"1000以内数感";
   const sel=$("#packUnit"),unit=+sel.value;
   sel.innerHTML=engine.getCourses(2).map(c=>`<option value="${c.unit}">第 ${c.unit} 单元 · ${c.title}</option>`).join("");

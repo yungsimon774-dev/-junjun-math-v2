@@ -1,6 +1,6 @@
-import {hasSecureEvidence} from "./v12-progress.js?v=120200";
+import {hasSecureEvidence} from "./v12-progress.js?v=120210";
 
-import {eligibleVariant,verificationOutcome} from "./v12-verification.js?v=120200";
+import {eligibleVariant,verificationOutcome} from "./v12-verification.js?v=120210";
 
 const courses=Array.isArray(window.MATH_COURSES)?window.MATH_COURSES:[];
 const banks=window.MATH_QUESTIONS||{};

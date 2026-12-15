@@ -1,5 +1,5 @@
 {
-  "release": "120200",
+  "release": "120210",
   "files": [
     {
       "path": "click.wav",
@@ -23,19 +23,19 @@
     },
     {
       "path": "index.html",
-      "sha256": "2ae6dbe43f017b33f46d40c52672310b7221aaa7055b6d0b97e8bd2e1c7dd943"
+      "sha256": "65fd5e61eb0ec03e7a284884c7b7837dfdcac32bfc87e2beb1dac9a1f4abe2c2"
     },
     {
       "path": "manifest.json",
-      "sha256": "a5fdc832271b4b16e0eef73d25a67a017a11a52899e03a3680d9b2ec55131196"
+      "sha256": "23f7706ad6ebac8be59246ce0e8b94365b4ae44836b7730fe2453e395835b02b"
     },
     {
       "path": "v12-app.js",
-      "sha256": "f0dbca728ea97d135500130109c807cbc1edc39c96b975272ec208ae18832707"
+      "sha256": "cba84a95ff03d459acd025bade87e3eb52eed0a06c3806e2a2b8d47137bd6d04"
     },
     {
       "path": "v12-art.js",
-      "sha256": "bedc54d855ecf31bceaf3fe5c308072808c2fbc22da8c3de5e2a58e2d9fb90c8"
+      "sha256": "10267df129415b3f5f3d63f9f4021647268d5743a1dac86b013661bc300f8b0f"
     },
     {
       "path": "v12-bank-application.js",
@@ -59,15 +59,19 @@
     },
     {
       "path": "v12-config.js",
-      "sha256": "6be5941e0116a117e94fba82e47d958b749659df008c88df8737681ef016aa7d"
+      "sha256": "23625e6a85563f3900d428e37221617628f8302314bfb3f13548b7ab34d053cb"
+    },
+    {
+      "path": "v12-crew.js",
+      "sha256": "db66ff97b3adcb8101efeda8b116757e865b530a3d782ea5689af2954e928d57"
     },
     {
       "path": "v12-engine.js",
-      "sha256": "24de0fe5d2501a24345f3776a3b053cd06f2e911dfa47ab863ea7093f201eedb"
+      "sha256": "7de1639f949c242ea0cd7da8ab65395b7d0cec7dcd87382d05b4e652e928c73c"
     },
     {
       "path": "v12-equation.js",
-      "sha256": "2868b42bcca59d1d14c10e04372ffca790c67fa8fe52841751ceb233b295f9c0"
+      "sha256": "58f776ab27d2abdf816cfd97d3ef2e3ed830202b4beda671b4c392ae505ba44b"
     },
     {
       "path": "v12-explore.js",
@@ -75,7 +79,7 @@
     },
     {
       "path": "v12-lab-view.js",
-      "sha256": "ce9bbb62b53a91d470320b989f53a11fa43f2169546bd00d4dbd60b7a00fcb93"
+      "sha256": "4536b078c6a9c97cb9931de404fa95bd6062a70c2b7908ea4c83ed53f6f17a1d"
     },
     {
       "path": "v12-lab.js",
@@ -83,7 +87,7 @@
     },
     {
       "path": "v12-offline.js",
-      "sha256": "301fa880e4b8fe5102a52e1682e81d71070d9e122fa8a915acae03d509f74b48"
+      "sha256": "49eed07d7165ff14e7ec6f597ee490031eb0422e9941410f9c9a8ad9c8b0afc3"
     },
     {
       "path": "v12-open.js",
@@ -111,11 +115,11 @@
     },
     {
       "path": "v12-style.css",
-      "sha256": "0bd068e512e28871cd9773543619627ed71d4862b6c996b63af4d4d709a26ad2"
+      "sha256": "9b6a1e6a9ab6a5062e645e71e83098de097e86106452dd5ec75ea70c5a28fe5e"
     },
     {
       "path": "v12-term.js",
-      "sha256": "e101da1c04581ffefa790b846bfd7825aa6c89f7415e145bc82a00f08a9b3ce4"
+      "sha256": "d1797b0a3009a7c865a18ee770ab077386d92131684f85bc1e732468974548b7"
     },
     {
       "path": "v12-tutor.js",
@@ -127,7 +131,7 @@
     },
     {
       "path": "v12-vertical-view.js",
-      "sha256": "682abebcdfff58973e119a83d098d0c26ce21196d513dbf48ca8e0e1fe3ca606"
+      "sha256": "a3f6752f8206b243e9bd218ce797b56c739fa13890813070b1f305fa278e4866"
     },
     {
       "path": "v12-vertical.js",

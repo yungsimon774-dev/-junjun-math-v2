@@ -1,4 +1,4 @@
-import {clockText,angleType,silhouette,directions} from './v12-term.js?v=120200';
+import {clockText,angleType,silhouette,directions} from './v12-term.js?v=120210';
 const svg=(w,h,body,alt='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${alt?'role="img" aria-label="'+alt+'"':'aria-hidden="true"'}>${body}</svg>`;
 const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const rad=a=>a*Math.PI/180,pt=(r,a)=>[r*Math.cos(rad(a)),r*Math.sin(rad(a))].join(',');
