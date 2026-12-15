@@ -1,15 +1,15 @@
-import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120190';
-import {verticalProblem,checkVertical,createVerticalRound,restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120190';
-import {escapeHTML as esc} from './v12-tutor.js?v=120190';
+import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120200';
+import {verticalProblem,checkVertical,createVerticalRound,restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120200';
+import {escapeHTML as esc} from './v12-tutor.js?v=120200';
 export function mountVertical(root,{draft,onSave}={}){
-  let round=restoreVerticalRound(draft),submitted=Boolean(round?.pending),feedback='';let selection=round?.op||'mixed',digits=round?.digits||2;
+  let round=restoreVerticalRound(draft),submitted=Boolean(round?.pending),feedback='';let selection=round?.op||'+',digits=round?.digits||2;
   let keyboard=null;
   const save=()=>onSave?.(round,round?.answers.length===5?round:null);
   const read=()=>Object.fromEntries([...root.querySelectorAll('[data-vfield]')].map(el=>[el.dataset.vfield,el.value]));
   const render=()=>{
     keyboard?.destroy();keyboard=null;
     const index=round?.answers.length||0;const summary=round?verticalSummary(round):null;
-    root.innerHTML=`<div class="vertical-practice"><p>每组5题，检查完整竖式过程。只有所有格填齐才会提交；第一次提交后计分。使用提示会单独记录。</p><div class="vertical-controls"><label>运算<select id="verticalOp">${[['mixed','四则混合'],['+','加法'],['-','减法'],['×','乘法（多位数×一位数）'],['÷','除法（一位数除数）']].map(([v,t])=>`<option value="${v}" ${v===selection?'selected':''}>${t}</option>`).join('')}</select></label><label>范围<select id="verticalDigits"><option value="2" ${digits===2?'selected':''}>两位数</option><option value="3" ${digits===3?'selected':''}>三位数</option></select></label><button id="verticalNew">${round?'重新出5题':'开始5题测试'}</button></div><small>竖式测试单独保存，不计入课程掌握率或星星奖励。</small><div id="verticalBody"></div></div>`;
+    root.innerHTML=`<div class="vertical-practice"><p>每组5题，检查完整竖式过程。只有所有格填齐才会提交；第一次提交后计分。使用提示会单独记录。</p><div class="vertical-controls"><label>运算<select id="verticalOp">${[['mixed','拓展 · 四则混合'],['+','加法'],['-','减法'],['×','乘法（多位数×一位数）'],['÷','除法（一位数除数）']].map(([v,t])=>`<option value="${v}" ${v===selection?'selected':''}>${t}</option>`).join('')}</select></label><label>范围<select id="verticalDigits"><option value="2" ${digits===2?'selected':''}>两位数</option><option value="3" ${digits===3?'selected':''}>拓展 · 三位数</option></select></label><button id="verticalNew">${round?'重新出5题':'开始5题测试'}</button></div><small>竖式测试单独保存，不计入课程掌握率或星星奖励。</small><div id="verticalBody"></div></div>`;
     root.querySelector('#verticalOp').onchange=e=>selection=e.target.value;
     root.querySelector('#verticalDigits').onchange=e=>digits=Number(e.target.value);
     root.querySelector('#verticalNew').onclick=()=>{

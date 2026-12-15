@@ -59,9 +59,12 @@ export function createVerticalRound(op='mixed',digits=2,rng=Math.random){
     const sign=op==='mixed'?OPS[i%4]:op;let a,b,key;
     for(let tries=0;tries<50;tries++){
       a=rand(10**(digits-1),10**digits-1);b=['×','÷'].includes(sign)?rand(2,9):rand(10**(digits-1),10**digits-1);
+      if(sign==='+'&&digits===2){a=rand(10,90);b=rand(10,100-a)}
       if(sign==='-'&&a<b)[a,b]=[b,a];key=`${sign}:${a}:${b}`;if(!used.has(key))break;
     }
-    while(used.has(key)){a=a>=10**digits-1?10**(digits-1):a+1;if(sign==='-'&&a<b)[a,b]=[b,a];key=`${sign}:${a}:${b}`}
+    while(used.has(key)){
+      if(sign==='+'&&digits===2){a=a>=90?10:a+1;b=10;key=`${sign}:${a}:${b}`;continue}
+      a=a>=10**digits-1?10**(digits-1):a+1;if(sign==='-'&&a<b)[a,b]=[b,a];key=`${sign}:${a}:${b}`}
     used.add(key);questions.push({op:sign,a,b});
   }
   return {id:`vertical-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,at:Date.now(),op,digits,questions,answers:[],values:{},hintUsed:false,pending:null};

@@ -1,24 +1,27 @@
-import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120190';
-import {mountVertical} from './v12-vertical-view.js?v=120190';
-import {restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120190';
-import {equationPlan,checkEquationPlan} from './v12-equation.js?v=120190';
-import {V12Store,today} from "./v12-store.js?v=120190";
-import {LearningEngine,answerDescriptor,compareAnswer,normalizeExpression} from "./v12-engine.js?v=120190";
-import {buildTutor,escapeHTML} from "./v12-tutor.js?v=120190";
+import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120200';
+import {mountVertical} from './v12-vertical-view.js?v=120200';
+import {restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120200';
+import {equationPlan,checkEquationPlan} from './v12-equation.js?v=120200';
+import {V12Store,today} from "./v12-store.js?v=120200";
+import {SchoolEngine,chapters} from './v12-term.js?v=120200';
+import {picture,projection,pilot,planet,mountDiscovery} from './v12-art.js?v=120200';
+import {levels} from './v12-practice.js?v=120200';
+import {answerDescriptor,compareAnswer,normalizeExpression} from "./v12-engine.js?v=120200";
+import {buildTutor,escapeHTML} from "./v12-tutor.js?v=120200";
 
-import {independentSummary,REFLECTIONS,reflectionSummary} from "./v12-progress.js?v=120190";
-import {createExploration,checkExploration} from "./v12-explore.js?v=120190";
+import {independentSummary,REFLECTIONS,reflectionSummary} from "./v12-progress.js?v=120200";
+import {createExploration,checkExploration} from "./v12-explore.js?v=120200";
 
-import {verificationLabel} from "./v12-verification.js?v=120190";
-import {createOpenChallenge,checkOpenChallenge} from "./v12-open.js?v=120190";
-import {mountLab} from "./v12-lab-view.js?v=120190";
-import {initOffline} from "./v12-offline.js?v=120190";
+import {verificationLabel} from "./v12-verification.js?v=120200";
+import {createOpenChallenge,checkOpenChallenge} from "./v12-open.js?v=120200";
+import {mountLab} from "./v12-lab-view.js?v=120200";
+import {initOffline} from "./v12-offline.js?v=120200";
 
 const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
 const cfg=window.MATH_V12_CONFIG||{};
 const store=new V12Store();
-const engine=new LearningEngine(store);
+const engine=new SchoolEngine(store);
 
 let session=null;
 let activeLabDispose=null;
@@ -93,8 +96,10 @@ function navigate(panel){
   $$(".nav-button").forEach(button=>button.classList.toggle("active",button.dataset.panel===panel));
   $$(".panel").forEach(element=>element.classList.toggle("active",element.id===panel));
   document.body.classList.toggle("focus-mode-active",panel==="game"&&store.state.settings.focusMode&&session);
+  if(panel==="home")renderAll();
   if(panel==="report")renderReport();
   if(panel==="plan")renderPlan();
+  document.documentElement.scrollTop=0;
 }
 function openModal(icon,title,content){
   activeLabDispose?.();activeLabDispose=null;
@@ -110,6 +115,7 @@ function closeModal(){
   document.body.classList.remove("modal-open");
 }
 function celebrate(count=18){
+  if(store.state.settings.motion===false||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
   const box=$("#celebration");
   const icons=["⭐","🎉","✨","🎈","🏅"];
   for(let i=0;i<count;i++){
@@ -132,8 +138,10 @@ function header(){
   $("#statAccuracy").textContent=state.stats.attempts?accuracy+"%":"—";
   $("#statMastery").textContent=state.stats.attempts?mastery+"%":"—";
   const due=engine.dueReviews().length;
-  const resume=session?.type==="review"&&!session.completedAt;
+  const resume=session?.type==="review"&&!session.extra&&!session.completedAt;
   $("#statDue").textContent=due;
+  if(engine.sync&&!engine.getCourses(2).some(c=>store.state.courseStats[c.id]?.attempts))$("#statMastery").textContent="—";
+  $("#scopeStat").textContent=engine.sync?"同步进度":"本年级进展";
   $("#quickReview").disabled=!due&&!resume;
   $("#dueLabel").textContent=resume?"继续复习 ›":due?"去复习 ›":"待复习";
   $("#quickReview").setAttribute("aria-label",resume?"继续本轮复习":due?"待复习 "+due+" 题，开始复习":"暂无待复习题");
@@ -143,14 +151,15 @@ function header(){
 function renderHome(){
   const state=store.state;
   const grade=state.profile.grade;
+  renderTerm();
   $("#labResumeNote").textContent=state.manipulativeDraft?"已保留上次操作，打开即可继续。":"不限时，可撤回，操作自动保留。";
   const plan=engine.dailyPlan();
   const recommended=plan.recommended;
   $$(".grade-switch button").forEach(button=>button.classList.toggle("active",Number(button.dataset.grade)===Number(grade)));
-  $("#gradeEyebrow").textContent=grade===1?"一年级复习":"二年级主课程";
+  $("#gradeEyebrow").textContent=grade===1?"一年级复习":`人教版 · 二上 · 学到第${engine.limit}单元`;
   if(plan.diagnosticPending){
-    $("#smartPlanTitle").textContent=`先完成${grade}年级能力诊断`;
-    $("#smartPlanText").textContent="15道题找出真正会的、似懂非懂的和需要补的知识点。";
+    $("#smartPlanTitle").textContent=engine.sync?"二上同步小测":`先完成${grade}年级能力诊断`;
+    $("#smartPlanText").textContent=engine.sync?"从已学单元选 15 题。也可以直接在下面选课。":"15 道题，找到需要补习的知识点。";
   }else if(plan.due){
     $("#smartPlanTitle").textContent=`今天有 ${plan.due} 个知识点到期复习`;
     $("#smartPlanText").textContent="先复习快要忘记的内容，再进入新的课程。";
@@ -160,11 +169,11 @@ function renderHome(){
   }
   const diagnosticDone=!plan.diagnosticPending;
   $("#diagnosticCard").classList.toggle("done",diagnosticDone);
-  $("#diagnosticCopy").textContent=diagnosticDone?`上次诊断：${new Date(state.diagnostic.date).toLocaleDateString("zh-CN")} · ${state.diagnostic.score}分`:"先找到真正会的和需要补的，后面才会出得准。";
+  $("#diagnosticCopy").textContent=diagnosticDone?`上次诊断${engine.sync?"（到第"+state.diagnostic.pepUnit+"单元）":""}：${new Date(state.diagnostic.date).toLocaleDateString("zh-CN")} · ${state.diagnostic.score}分`:"先找到真正会的和需要补的，后面才会出得准。";
   $("#diagnosticStart").textContent=diagnosticDone?"重新诊断":"开始诊断";
 
   const gradeCourses=engine.getCourses(grade);
-  $("#courseSummary").textContent=`${gradeCourses.length}个课程 · 按知识前后关系排列`;
+  $("#courseSummary").textContent=`${gradeCourses.length} 个单元`;
   $("#courseGrid").innerHTML=gradeCourses.map(course=>{
     const status=engine.courseStatus(course.id);
     const map=window.MATH_V12_SKILL_MAP?.[course.id]||{};
@@ -173,7 +182,7 @@ function renderHome(){
     const levelClass=status.level==="已掌握"?"mastered":"";
     return `<button class="course-card ${locked?"locked":""}" data-course="${course.id}">
       <div class="course-top"><span class="course-icon">${course.icon}</span><span class="course-level ${levelClass}">${locked?"建议先学前置课":status.level}</span></div>
-      <h3>${escapeHTML(course.title)}</h3>
+      <h3>${course.unit?"第"+course.unit+"单元 · ":""}${escapeHTML(course.title)}</h3>
       <p>${escapeHTML(map.goal||course.desc)}</p>
       ${route.secure?`<small class="route-note">${route.secure}/${route.skills}个题型近期独立掌握，减少重复练习</small>`:""}
       <div class="mastery-line"><span>课程进展 ${status.score}% · 已练${engine.courseCoverage(course.id).practiced}/${engine.courseCoverage(course.id).total}类</span><div class="mastery-track"><i style="width:${status.score}%"></i></div></div>
@@ -181,8 +190,8 @@ function renderHome(){
     </button>`;
   }).join("");
   $$(".course-card").forEach(button=>button.onclick=()=>showCourseChoice(button.dataset.course));
-  const stats=engine.bankStats();
-  $("#bankSummary").textContent=`题库核对：${stats.courses}个课程 · ${stats.rawQuestions.toLocaleString()}道原题 · 去除${stats.exactDuplicatesRemoved.toLocaleString()}道完全重复题 · ${stats.questions.toLocaleString()}道有效题 · ${stats.templates}种结构 · ${stats.fillable.toLocaleString()}道可防猜 · ${stats.repairedQuestions.toLocaleString()}道旧题语义已校正`;
+  const stats=engine.baseStats;
+  $("#bankSummary").textContent=`二上同步 ${engine.termItems.filter(q=>!q.pack).length} 题 · 黄冈风格原创 240 题。原题库：${stats.courses}个课程 · ${stats.rawQuestions.toLocaleString()}道原题 · 去除${stats.exactDuplicatesRemoved.toLocaleString()}道完全重复题 · ${stats.questions.toLocaleString()}道有效题 · ${stats.templates}种结构 · ${stats.fillable.toLocaleString()}道可防猜 · ${stats.repairedQuestions.toLocaleString()}道旧题语义已校正`;
 }
 
 function showCourseChoice(courseId){
@@ -208,7 +217,7 @@ function renderPlan(){
   const plan=engine.dailyPlan();
   const progress=Math.min(100,Math.round(Number(store.state.daily.minutes||0)/plan.targetMinutes*100));
   $("#dailyProgress").innerHTML=`<div class="daily-progress-head"><b>今日专注学习</b><span>${store.state.daily.minutes||0}/${plan.targetMinutes}分钟</span></div><div class="daily-progress-track"><i style="width:${progress}%"></i></div>`;
-  $("#dueCopy").textContent=plan.due?`${plan.due}个知识点已到复习时间`:"今天没有到期内容，可做智能巩固";
+  $("#dueCopy").textContent=plan.due?`${plan.due} 道题已到复习时间`:"今天没有到期内容，可做智能巩固";
   $("#reviewStart").textContent=plan.due?"复习":"智能练";
   $("#weakCopy").textContent=plan.weak.length?plan.weak.map(item=>item.name).slice(0,2).join("、"):"完成诊断或练习后自动生成";
   const claimed=store.state.rewards.lastDate===today();
@@ -216,7 +225,7 @@ function renderPlan(){
   $("#rewardBtn").textContent=claimed?"看成就":"领取";
   const reasons=[];
   if(plan.diagnosticPending)reasons.push(["🩺","还没有本年级诊断结果，先诊断才能准确安排。"]);
-  if(plan.due)reasons.push(["🔁",`${plan.due}个知识点到期，先复习能减少遗忘。`]);
+  if(plan.due)reasons.push(["🔁",`${plan.due} 道题到期，先复习能减少遗忘。`]);
   if(plan.weak.length)reasons.push(["🧩",`目前最需要巩固：${plan.weak.map(item=>item.name).join("、")}。`]);
   if(plan.recommended)reasons.push(["🚀",`新学习建议：${plan.recommended.title}。`]);
   $("#planReason").innerHTML=(reasons.length?reasons:[["🌱","先完成几道题，V12会逐步了解峻峻。"]]).map(([icon,text])=>`<div class="reason-row"><span>${icon}</span><p>${escapeHTML(text)}</p></div>`).join("");
@@ -229,28 +238,30 @@ function renderReport(){
   const accuracy=state.stats.attempts?Math.round(state.stats.firstCorrect/state.stats.attempts*100):0;
   const independent=independentSummary(state);
   $("#reportStats").innerHTML=[
-    ["答题",state.stats.attempts],
+    ["累计答题",state.stats.attempts],
     ["首次正确",state.stats.attempts?accuracy+"%":"—"],
     ["自主纠错",state.stats.recovered],
     ["无提示独立答对",independent.rate===null?"—":independent.rate+"%"],
-    ["本年级进展",state.stats.attempts?engine.overallMastery()+"%":"—"],
+    [engine.sync?"已学单元进度":"本年级进展",$("#statMastery").textContent],
     ["待复习",engine.dueReviews().length],
     ["学习场次",state.stats.completedSessions],
     ["累计星星",state.stats.stars]
   ].map(([label,value])=>`<div class="report-stat"><b>${value}</b><small>${label}</small></div>`).join("");
 
+  const practice=state.sessions.filter(row=>row.mode==="pack").slice(0,10);
+  $("#practiceReport").innerHTML=practice.length?practice.map(row=>'<div class="parent-advice"><b>'+escapeHTML(row.course)+'</b><p>'+escapeHTML(new Date(row.date).toLocaleDateString("zh-CN"))+' · 首次答对 '+Number(row.firstCorrect)+' / '+Number(row.total)+'</p></div>').join(""):"还没练过。可以从学习地图选一组 5 题。";
   const trend=engine.trend(7);
   const maxQuestions=Math.max(1,...trend.map(day=>day.questions));
   $("#trendChart").innerHTML=trend.map(day=>`<div class="trend-day"><div class="trend-bars"><i style="height:${Math.max(3,day.questions/maxQuestions*100)}%"></i><i class="accuracy" style="height:${Math.max(3,day.accuracy)}%"></i></div><b>${day.label}</b><small>${day.questions}题/${day.accuracy}%</small></div>`).join("");
 
   const weak=engine.weakSkills(12);
   $("#masteryList").innerHTML=weak.length?weak.map(item=>`<div class="mastery-row"><b>${escapeHTML(item.name)}</b><div class="mastery-bar"><i style="width:${item.score}%"></i></div><span>${item.score}%</span></div>`).join(""):"完成诊断和练习后，这里会按知识点显示真正的掌握程度。";
-  $("#independentNote").textContent=`独立指标从Build010起记录：${independent.correct}/${independent.total}题无提示首次答对；讲解、引导题不计入。旧版记录继续保留。`;
+  $("#independentNote").textContent=`${engine.sync?"同步进度只计算二上已学单元，星星与首次正确率按全部练习累计。":""}独立指标从Build010起记录：${independent.correct}/${independent.total}题无提示首次答对；讲解、引导题不计入。旧版记录继续保留。`;
   const reflections=reflectionSummary(state);
   $("#parentAdvice").innerHTML=reflections.length?reflections.map(row=>`<div class="parent-advice"><b>${escapeHTML(row.label)} · ${row.count}次</b><p>${escapeHTML(row.advice)}</p></div>`).join(""):"答错后可请峻峻自选卡点；这里会据此给出陪学建议，不把系统猜测当作事实。";
   const creations=state.explorations||[];
   $("#explorationReport").innerHTML=creations.length?creations.slice(0,5).map(row=>`<div class="parent-advice"><b>${escapeHTML(row.title)} · ${row.correct?"已解出":"继续探索"}</b><p>${escapeHTML(row.prompt)}</p><small>峻峻的想法：${escapeHTML(row.note||"未记录口述或文字想法")}</small></div>`).join(""):"还没有探索记录。可以从首页的数学探索工坊开始，不限时、不计正确率。";
-  const tasks=state.verificationTasks||[];
+  const tasks=(state.verificationTasks||[]).filter(t=>engine.accepts(engine.getQuestion(t.sourceQid)));
   const pending=tasks.filter(row=>row.status!=="passed");
   $("#verificationReport").innerHTML=tasks.length?tasks.slice(0,12).map(row=>`<div class="parent-advice"><b>${escapeHTML(verificationLabel(row.status))}</b><p>${escapeHTML(row.prompt)}</p></div>`).join(""):"纠错后会安排数字不同、结构相同的变式；无提示首次答对才记录本次独立通过。";
   $("#verificationStart").textContent=pending.length?`继续独立验证（${pending.length}项待验证）`:"暂无待验证内容";
@@ -268,7 +279,7 @@ function renderReport(){
   $("#errorReasons").innerHTML=reasons.length?reasons.slice(0,10).map(item=>`<span class="error-chip">${escapeHTML(item.reason)}<b>${item.count}</b></span>`).join(""):"暂时没有可分析的错因。";
   $("#mistakeList").innerHTML=state.mistakes.length?state.mistakes.slice(0,12).map(item=>{
     const review=state.reviews[item.qid];
-    return `<div class="mistake-item"><b>${escapeHTML(item.course)}</b><span>系统推测：${escapeHTML(item.reason||"待分析")}${item.reflection?` · 孩子自述：${escapeHTML(REFLECTIONS[item.reflection]?.label||"")}`:""}</span><p>${escapeHTML(item.prompt||item.q)}</p><small>正确答案：${escapeHTML(item.correct||item.a)} · ${review?`复习日 ${review.dueDate}`:"已加入复习"}</small></div>`;
+    return `<div class="mistake-item"><b>${escapeHTML(item.course)}</b><span>系统推测：${escapeHTML(item.reason||"待分析")}${item.reflection?` · 孩子自述：${escapeHTML(REFLECTIONS[item.reflection]?.label||"")}`:""}</span><p>${escapeHTML(item.prompt||item.q)}</p>${picture(engine.getQuestion(item.qid)?.fig)}<small>正确答案：${escapeHTML(item.correct||item.a)} · ${review?`复习日 ${review.dueDate}`:"已加入复习"}</small></div>`;
   }).join(""):"🎉 暂时没有错题。";
 }
 
@@ -308,6 +319,7 @@ function beginSession(){
   $("#gameCard").classList.remove("hidden");
   navigate("game");
   showItem();
+  document.documentElement.scrollTop=0;
 }
 
 function stageMeta(stage){
@@ -341,6 +353,8 @@ function showItem(){
   if(itemIndex>=session.items.length){finishSession();return}
   const item=session.items[itemIndex];
   const q=item.question;
+  document.documentElement.scrollTop=0;
+  $("#imageTask").innerHTML=picture(q.fig);
   firstAttemptDone=false;
   retrying=false;
   finalized=false;
@@ -357,13 +371,15 @@ function showItem(){
   const directArithmetic=/^\s*[0-9０-９]+\s*[+＋\-−－×xX*÷／/]\s*[0-9０-９]+\s*[=＝]\s*[?？＿_]?\s*$/.test(String(q.prompt||""));
   currentEquationPlan=store.state.settings.equationPractice&&!directArithmetic?equationPlan(q):null;
   currentMode=chooseAnswerMode(item);
-  $("#sessionType").textContent=session.type==="learning"?(session.route?.compact?"已掌握，直接迁移挑战":"四阶段学习"):session.type==="diagnostic"?"能力诊断":session.type==="review"?"间隔复习":session.type==="random"?"随机练习":"智能强化";
+  $("#sessionType").textContent=session.type==="pack"?levels[session.tier]:session.type==="recap"?"总复习":session.type==="mini"?"今日计划":session.type==="learning"?(session.route?.compact?"已掌握，直接迁移挑战":"四阶段学习"):session.type==="diagnostic"?"能力诊断":session.type==="review"?"间隔复习":session.type==="random"?"随机练习":"智能强化";
   $("#gameTitle").textContent=`${session.course.icon} ${session.course.title}`;
   $("#questionCount").textContent=`${itemIndex+1}/${session.items.length}`;
   $("#gameProgress").style.width=itemIndex/session.items.length*100+"%";
   renderStageRail(item.stage);
   $("#questionSkill").textContent=`${q.kind||q.kindName} · ${stageMeta(item.stage)[1]}阶段`;
   $("#questionText").textContent=q.prompt;
+  $("#gameCard").classList.toggle("illustrated",!!q.fig);
+  $("#gameCard").classList.remove("solved");
   $("#feedback").textContent=item.stage==="verification"?"这是一道换了数字的同类题。先独立填写；如果需要提示，也可以使用，记录会如实区分。":item.example?"先看懂这道例题的完整过程，不需要作答。":item.stage==="guided"?"跟着步骤做，先理解再计算。":"认真读题，尽量独立完成。";
   $("#nextQuestion").classList.add("hidden");
   $("#nextQuestion").textContent=item.example?"我懂了，开始练习 ➜":"下一题 ➜";
@@ -386,6 +402,7 @@ function showItem(){
 }
 
 function chooseAnswerMode(item){
+  if(item.question.unit&&!currentDescriptor.supported)return "choice";
   if(currentEquationPlan)return "input";
   if(item.stage==="verification")return "input";
   if(store.state.settings.answerMode==="choice")return "choice";
@@ -426,6 +443,8 @@ function renderTutor(lesson,modeText){
   $("#tutorMode").textContent=modeText;
   $("#tutorSteps").innerHTML=lesson.steps.map((step,index)=>`<div class="tutor-step ${String(step).startsWith("🔎")?"recovery":""}"><i>${index+1}</i><span>${escapeHTML(step)}</span></div>`).join("");
   $("#tutorVisual").innerHTML=lesson.visual||"";
+  const fig=session.items[itemIndex]?.question?.fig;
+  if(fig?.[0]==="blocks"&&lesson.steps.length>1)$("#tutorVisual").innerHTML=projection(fig[1],fig[2]);
   $("#moreHint").classList.toggle("hidden",!lesson.canShowMore);
   $("#tutorPanel").classList.remove("hidden");
   $("#speakTutor").onclick=()=>speak(lesson.speech);
@@ -433,7 +452,8 @@ function renderTutor(lesson,modeText){
 function feedbackTutorHTML(q){
   const lesson=buildTutor(q,{stage:"teach",reveal:true,hintLevel:10});
   const steps=lesson.allSteps;
-  return `<div class="feedback-solution"><b>${escapeHTML(lesson.title)}</b>${steps.map(step=>`<span>${escapeHTML(step)}</span>`).join("")}</div>`;
+  const diagram=q.fig?.[0]==="blocks"?projection(q.fig[1],q.fig[2]):"";
+  return `<div class="feedback-solution">${diagram}<b>${escapeHTML(lesson.title)}</b>${steps.map(step=>`<span>${escapeHTML(step)}</span>`).join("")}</div>`;
 }
 function showTutor(reveal=false){
   const item=session.items[itemIndex];
@@ -622,6 +642,7 @@ function finalizeAnswer({firstCorrect,recovered,entry}){
   sessionResults.push({skillId:q.skillId,firstCorrect,recovered,stage:item.stage,qid:q.qid,elapsedMs:Math.max(0,Math.min(600000,result.elapsedMs))});
   revealCorrect(entry,firstCorrect||recovered);
   disableAnswers();
+  if(firstCorrect||recovered)$("#gameCard").classList.add("solved");
   if(firstCorrect){
     $("#feedback").innerHTML=`✅ 首次答对！这个题型的练习表现估计为 <b>${updated.skillMastery}%</b>。${feedbackTutorHTML(q)}`;
     play("correct");celebrate(11);speak("答对了，真厉害");
@@ -637,7 +658,7 @@ function finalizeAnswer({firstCorrect,recovered,entry}){
   if(item.verificationOf){
     const task=store.state.verificationTasks.find(row=>row.sourceQid===item.verificationOf);
     $("#feedback").insertAdjacentHTML("afterbegin",`<p class="verification-status">🔎 ${escapeHTML(verificationLabel(task?.status))}。一次验证不代表全部掌握。</p>`);
-  }else if(!firstCorrect){
+  }else if(!firstCorrect&&!["pack","mini","recap"].includes(session.type)){
     const task=engine.queueVerification(session,item,itemIndex);
     if(task)$("#feedback").insertAdjacentHTML("beforeend",`<p class="verification-status">${task.variantQid?"本轮稍后会换一道数字不同的同类题，看看能否独立完成。":"已记下待验证内容，可从家长报告继续；没有合适变式时不会标成通过。"}</p>`);
   }
@@ -699,6 +720,7 @@ function finishSession(){
   const score=total?Math.round(firstCorrect/total*100):0;
   const minutes=Math.round(sessionResults.reduce((sum,result)=>sum+Number(result.elapsedMs||0),0)/60000);
   engine.completeSession(session,{score,firstCorrect,recovered,total,minutes,results:sessionResults});
+  $("#imageTask").innerHTML="";
   $("#gameProgress").style.width="100%";
   $("#stageRail").innerHTML="";
   $("#questionSkill").textContent="本轮学习完成";
@@ -711,6 +733,11 @@ function finishSession(){
   $("#finishReport").onclick=()=>navigate("report");
   $("#finishHome").onclick=()=>{session=null;renderAll();navigate("home")};
   $("#finishAgain").onclick=()=>{
+    if(session.type==="review"&&session.extra){const next=engine.buildReviewSession(true);if(next.items.length){session=next;beginSession()}else navigate("home");return}
+    if(session.type==="pack"){session=engine.buildPack(session.course.unit,session.tier);beginSession();return}
+    if(session.type==="recap"){session=engine.mixed("recap",12);beginSession();return}
+    if(session.type==="mini"){shortPlan(session.part);return}
+    if(session.type==="diagnostic"){startDiagnostic();return}
     if(session.type==="verification"){
       const next=engine.buildVerificationSession();
       if(next.items.length){session=next;beginSession()}else navigate("report");
@@ -741,6 +768,7 @@ function showSettings(){
     </div></div>
     ${toggleSetting("equationPractice","列式并计算","适合列式的题填写完整算式；其他题沿用答题方式设置",settings.equationPractice)}
     ${toggleSetting("firstRetry","答错先自己改一次","第一次答错不马上公布答案",settings.firstRetry)}
+    ${toggleSetting("motion","星球动画","关闭后，米粒和星球会停下来",settings.motion!==false)}
     ${toggleSetting("sound","朗读与答题音效","关闭后完全静音",settings.sound)}
     ${toggleSetting("focusMode","学习时专注模式","进入题目后收起顶部大图",settings.focusMode)}
   </div>`);
@@ -751,7 +779,7 @@ function showSettings(){
   });
   $$("[data-toggle]").forEach(button=>button.onclick=()=>{
     const key=button.dataset.toggle;
-    store.state.settings[key]=!store.state.settings[key];
+    store.state.settings[key]=key==="motion"?settings.motion===false:!store.state.settings[key];
     store.save();showSettings();renderAll();
   });
 }
@@ -951,13 +979,15 @@ function bindEvents(){
   $$(".nav-button").forEach(button=>button.onclick=()=>navigate(button.dataset.panel));
   $$("[data-go-home]").forEach(button=>button.onclick=()=>navigate("home"));
   $$(".grade-switch button").forEach(button=>button.onclick=()=>{
+    if(store.state.profile.grade===Number(button.dataset.grade))return;
+    if(!leaveScope())return;
     store.state.profile.grade=Number(button.dataset.grade);
     store.save();
     renderAll();
   });
   $("#quickReview").onclick=()=>{
     if(session&&!session.completedAt){
-      if(session.type==="review"){navigate("game");return}
+      if(session.type==="review"&&!session.extra){navigate("game");return}
       if(!confirm("当前练习还没做完。已答的题目会保留，确定切换到复习吗？"))return;
     }
     if(!engine.dueReviews().length){header();return}
@@ -1092,6 +1122,9 @@ function init(){
     $("#loadError").classList.remove("hidden");
     return;
   }
+  engine.baseStats=engine.bankStats();
+  engine.installTerm();
+  setupTerm();
   bindEvents();
   renderStorageStatus();
   initOffline(()=>Boolean(session&&!session.completedAt));
@@ -1107,3 +1140,78 @@ function init(){
 }
 
 init();
+
+function leaveScope(){
+  if(!session)return true;
+  if(!session.completedAt&&!confirm("切换范围会结束本轮，已答的题目会保留。确定切换吗？"))return false;
+  session=null;$("#emptyGame").classList.remove("hidden");$("#gameCard").classList.add("hidden");
+  return true;
+}
+function setupTerm(){
+  $("#pilot").innerHTML=pilot();
+  $("#orbit").innerHTML=`<div class="orbit-planet">${planet()}</div><div class="orbit-comet">☄</div><i>✦</i><i>✦</i><i>✧</i>`;
+  $("#limit").innerHTML=chapters.map(c=>`<option value="${c.unit}">第 ${c.unit} 单元 · ${c.title}</option>`).join("");
+  $("#limit").onchange=e=>{
+    if(!leaveScope()){e.target.value=engine.limit;return}
+    store.state.settings.pepUnit=+e.target.value;$("#packUnit").value="";
+    store.save();renderAll();
+  };
+  const icons={clock:["clock",490],ruler:["ruler",1,8],angle:["angle",65,15],blocks:["blocks",[[1,0],[1,2]],0]};
+  const titles={clock:"拨时钟",ruler:"量线段",angle:"角的大小",blocks:"换个位置看积木"};
+  $$("[data-demo]").forEach(b=>{
+    const kind=b.dataset.demo;
+    b.innerHTML=`<span>${picture(icons[kind])}</span>${b.textContent}`;
+    b.onclick=()=>{openModal("",""+titles[kind],'<div id="discovery"></div>');mountDiscovery($("#discovery"),kind)};
+  });
+  $$("[data-tier]").forEach(b=>b.onclick=()=>{
+    session=engine.buildPack(+$("#packUnit").value,+b.dataset.tier);beginSession();
+  });
+  $("#recap").onclick=()=>{session=engine.mixed("recap",12);beginSession()};
+  $("#deferred").onclick=()=>{
+    const next=engine.buildReviewSession(true);
+    if(!next.items.length){renderTerm();return}
+    session=next;beginSession();
+  };
+  $("#extraGrid").innerHTML=engine.extras().map(c=>`<button data-extra="${c.id}">${c.icon} ${escapeHTML(c.title)}</button>`).join("");
+  $$("[data-extra]").forEach(b=>b.onclick=()=>showCourseChoice(b.dataset.extra));
+  $$("#planChoices button").forEach((b,i)=>b.onclick=()=>shortPlan(i));
+}
+function renderTerm(){
+  document.body.classList.toggle("calm",store.state.settings.motion===false);
+  document.body.classList.toggle("yearOne",!engine.sync);
+  $("#limit").value=engine.limit;
+
+  $("#focusTitle").textContent=engine.sync?"米粒领航 · 二上同步":"米粒领航 · 一年级";
+  $("#planChoices").lastElementChild.title=engine.limit<8?chapters[engine.limit].title:"1000以内数感";
+  const sel=$("#packUnit"),unit=+sel.value;
+  sel.innerHTML=engine.getCourses(2).map(c=>`<option value="${c.unit}">第 ${c.unit} 单元 · ${c.title}</option>`).join("");
+  sel.value=unit&&unit<=engine.limit?unit:engine.limit;
+  const packs=store.state.sessions.filter(s=>s.mode==="pack");
+  $("#packNote").textContent=packs.length?`上次${packs[0].course.replace("黄冈风格 · ","")} · 首次答对 ${packs[0].firstCorrect}/${packs[0].total} 题。同步进度单独计算。`:"每题都有提示和解析，单独记录，不计入同步进度。";
+  const other=engine.allDue().length-engine.dueReviews().length;
+  $("#deferred").classList.toggle("hidden",!other);
+  $("#deferred").textContent=`其他范围待复习 · ${other} 题 ›`;
+}
+function shortPlan(part){
+  const qty=[12,4,3,1][part];
+  if(part===0)session=engine.mixed('mini',qty);
+  else if(part===1){
+    session=engine.buildReviewSession();
+    session.items=session.items.slice(0,4);
+    const chosen=new Set(session.items.map(x=>x.question.qid));
+    const weak=engine.weakSkills(1)[0]?.courseId||engine.recommendedCourse().id;
+    for(const item of engine.buildAdaptiveSession(weak).items){
+      if(session.items.length>=qty)break;
+      if(!chosen.has(item.question.qid))session.items.push(item);
+    }
+  }else if(part===2){
+    session=engine.buildPack(+$("#packUnit").value,2);
+  }else{
+    const index=engine.limit;
+    session=engine.buildRandomSession(index<8?chapters[index].id:'g2u1');
+  }
+  session.part=part;session.type="mini";session.items=session.items.slice(0,qty);
+  session.course={id:"plan"+part,title:["单元同步","复习与巩固","思维小挑战","预习体验"][part],icon:"🚀"};
+  beginSession();
+}
+

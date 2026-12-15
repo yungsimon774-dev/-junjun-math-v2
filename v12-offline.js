@@ -5,10 +5,10 @@ export function initOffline(inRound=()=>false){
   const update=document.querySelector('#applyUpdate');
   let reloading=false;
   const reloadOnce=()=>{if(reloading){reloading=false;location.reload()}};
-  const show=text=>{status.textContent=text;status.classList.remove('hidden')};
+  const show=text=>{status.classList.toggle("ready",text.includes("完整校验"));status.textContent=text;status.classList.remove('hidden')};
   navigator.serviceWorker.addEventListener('controllerchange',reloadOnce);
   navigator.serviceWorker.addEventListener('message',event=>{
-    if(event.data?.type==='OFFLINE_READY'&&event.data.release==='120190')show('当前版本的离线文件已完整校验并保存。学习记录仍保存在本机，请定期导出。');
+    if(event.data?.type==='OFFLINE_READY'&&event.data.release==='120200')show('离线题库已完整校验 · 学习记录保存在本机');
   });
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
     const waiting=()=>{
@@ -22,8 +22,8 @@ export function initOffline(inRound=()=>false){
       });
       channel.port1.onmessage=({data})=>{
         if(registration.waiting!==worker)return;
-        if(data==='120190'){clear();return}
-        if(!/^\d{6}$/.test(data)||Number(data)<120190)return;
+        if(data==='120200'){clear();return}
+        if(!/^\d{6}$/.test(data)||Number(data)<120200)return;
         notice.classList.remove('hidden');
         update.onclick=()=>{
           if(registration.waiting!==worker){clear();waiting();return}

@@ -42,8 +42,8 @@ const {chromium}=require('playwright');
   });
   await page.goto(testUrl);
   await fonts();
-  await page.waitForFunction(()=>document.querySelectorAll('.course-card').length===14);
-  assert.match(await page.locator('#version').innerText(),/Build019/);
+  await page.waitForFunction(()=>document.querySelectorAll('.course-card').length===8);
+  assert.match(await page.locator('#version').innerText(),/Build020/);
   assert.equal(await page.locator('#loadError').isVisible(),false);
   assert.equal(await page.locator('#statStars').innerText(),'123');
   assert.equal(await page.locator('#readQuestion').count(),0);
@@ -51,10 +51,10 @@ const {chromium}=require('playwright');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 
   const core=await page.evaluate(async()=>{
-    const {LearningEngine}=await import('/v12-engine.js?v=120190');
-    const {V12Store}=await import('/v12-store.js?v=120190');
-    const {hasSecureEvidence,independentSummary}=await import('/v12-progress.js?v=120190');
-    const {createExploration,checkExploration}=await import('/v12-explore.js?v=120190');
+    const {LearningEngine}=await import('/v12-engine.js?v=120200');
+    const {V12Store}=await import('/v12-store.js?v=120200');
+    const {hasSecureEvidence,independentSummary}=await import('/v12-progress.js?v=120200');
+    const {createExploration,checkExploration}=await import('/v12-explore.js?v=120200');
     const state=new V12Store().snapshot();
     const store={state,save(){}};
     const e=new LearningEngine(store);
@@ -108,7 +108,7 @@ const {chromium}=require('playwright');
   await page.locator('#exploreCheck').click();
   assert.match(await page.locator('#exploreFeedback').innerText(),/先填/);
   await page.locator('[data-explore-level="3"]').click();
-  await page.locator('summary').click();
+  await page.locator('#modalContent summary').click();
   await page.locator('#createA').fill('3');await page.locator('#createB').fill('4');await page.locator('#createC').fill('2');
   await page.locator('#createPuzzle').click();
   assert.match(await page.locator('.explore-prompt').innerText(),/🍎＋🍎＝6/);
@@ -129,14 +129,14 @@ const {chromium}=require('playwright');
   await page.locator('[data-grade="1"]').click();
   await page.locator('.course-card[data-course="g1u2"]').click();await page.locator('[data-course-mode="random"]').click();
   const answer=await page.evaluate(async()=>{
-    const {LearningEngine}=await import('/v12-engine.js?v=120190');
+    const {LearningEngine}=await import('/v12-engine.js?v=120200');
     const q=new LearningEngine({state:JSON.parse(localStorage.getItem('junjun_math_v12'))}).catalog.find(q=>q.prompt===document.querySelector('#questionText').textContent);
     return {index:q.answer,options:q.options};
   });
   await page.locator(`[data-option="${(answer.index+1)%answer.options.length}"]`).click();
   if(await page.locator('#checkpointCard').isVisible()){
     const value=await page.evaluate(async()=>{
-      const {LearningEngine}=await import('/v12-engine.js?v=120190');const {buildTutor}=await import('/v12-tutor.js?v=120190');
+      const {LearningEngine}=await import('/v12-engine.js?v=120200');const {buildTutor}=await import('/v12-tutor.js?v=120200');
       const q=new LearningEngine({state:JSON.parse(localStorage.getItem('junjun_math_v12'))}).catalog.find(q=>q.prompt===document.querySelector('#questionText').textContent);
       return String(buildTutor(q,{stage:'guided'}).checkpoint.answer);
     });
@@ -188,7 +188,7 @@ const {chromium}=require('playwright');
   await (await page.context().newCDPSession(page)).send("Network.clearBrowserCache");
   await page.context().setOffline(true);await page.reload();
   await page.waitForFunction(()=>document.querySelectorAll('.course-card').length>0);
-  assert.match(await page.locator('#version').innerText(),/Build019/);
+  assert.match(await page.locator('#version').innerText(),/Build020/);
   await page.locator('#labStart').click();assert.equal(await page.locator('#labAnswer').inputValue(),String(initial.a));await page.locator('#modalClose').click();
   await page.context().setOffline(false);
   // A fresh profile can open due reviews before diagnosis and resume the same question.
@@ -196,7 +196,7 @@ const {chromium}=require('playwright');
   await reviewPage.goto(testUrl);
   assert.equal(await reviewPage.locator('#quickReview').isDisabled(),true);
   await reviewPage.evaluate(async()=>{
-    const {LearningEngine}=await import('/v12-engine.js?v=120190');
+    const {LearningEngine}=await import('/v12-engine.js?v=120200');
     const state=JSON.parse(localStorage.junjun_math_v12);
     const engine=new LearningEngine({state});
     for(const {qid,skillId} of engine.catalog.slice(0,25)){
@@ -229,7 +229,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('[data-equation-submit]').count(),0);
   await page.locator('[data-panel="home"]').click();
   await page.locator('[data-course="g1u4"]').click();await page.evaluate(()=>{window.__savedRandom=Math.random;Math.random=()=>.999999});await page.locator('[data-course-mode="random"]').click();await page.evaluate(()=>{Math.random=window.__savedRandom;delete window.__savedRandom});
-  const equation=await page.evaluate(async()=>{const {LearningEngine}=await import('/v12-engine.js?v=120190');const {equationPlan}=await import('/v12-equation.js?v=120190');const e=new LearningEngine({state:JSON.parse(localStorage.getItem('junjun_math_v12'))});return equationPlan(e.catalog.find(q=>q.prompt===document.querySelector('#questionText').textContent));});
+  const equation=await page.evaluate(async()=>{const {LearningEngine}=await import('/v12-engine.js?v=120200');const {equationPlan}=await import('/v12-equation.js?v=120200');const e=new LearningEngine({state:JSON.parse(localStorage.getItem('junjun_math_v12'))});return equationPlan(e.catalog.find(q=>q.prompt===document.querySelector('#questionText').textContent));});
   assert.ok(equation?.length);
   assert.equal(await page.locator('[data-equation-field]').evaluateAll(els=>els.every(el=>el.readOnly&&el.inputMode==='none')),true);
   assert.equal(await page.locator('#answerArea select').count(),0);
@@ -258,7 +258,7 @@ const {chromium}=require('playwright');
   await page.locator('#verticalStart').click();await page.locator('#verticalDigits').selectOption('3');await page.locator('#verticalNew').click();
   await page.locator('#verticalCheck').click();assert.match(await page.locator('#verticalFeedback').innerText(),/填完整/);
   for(let i=0;i<5;i++){
-    const problem=await page.evaluate(async()=>{const {verticalProblem}=await import('/v12-vertical.js?v=120190');const r=JSON.parse(localStorage.getItem('junjun_math_v12')).verticalDraft;const q=r.questions[r.answers.length];return verticalProblem(q.op,q.a,q.b);});
+    const problem=await page.evaluate(async()=>{const {verticalProblem}=await import('/v12-vertical.js?v=120200');const r=JSON.parse(localStorage.getItem('junjun_math_v12')).verticalDraft;const q=r.questions[r.answers.length];return verticalProblem(q.op,q.a,q.b);});
     for(const [key,value] of Object.entries(problem.fields))await screenFill(`[data-vfield="${key}"]`,value);
     assert.equal(await page.locator('[data-vfield]').evaluateAll(els=>els.every(el=>el.readOnly)),true);
     if(i===0){const key=Object.keys(problem.fields)[0];await screenFill(`[data-vfield="${key}"]`,String((Number(problem.fields[key])+1)%10));}

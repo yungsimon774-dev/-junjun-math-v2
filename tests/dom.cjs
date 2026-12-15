@@ -20,20 +20,20 @@ async function load(name){
   name=path.basename(name.split('?')[0]);
   if(cache.has(name))return cache.get(name);
   const module=new vm.SourceTextModule(fs.readFileSync(path.join(root,name),'utf8'),{context:dom.getInternalVMContext(),identifier:name});
-  cache.set(name,module);await module.link(specifier=>load(specifier));return module;
+  cache.set(name,module);if(name==='v12-app.js')await module.link(specifier=>load(specifier));return module;
 }
 const el=selector=>w.document.querySelector(selector);
 const click=selector=>{assert.ok(el(selector),selector);el(selector).click();assert.deepEqual(errors,[])};
 const fill=(selector,value)=>{el(selector).value=value};
 (async()=>{
   const app=await load('v12-app.js');await app.evaluate();
-  assert.equal(w.document.querySelectorAll('.course-card').length,14);
+  assert.equal(w.document.querySelectorAll('.course-card').length,8);
   assert.equal(el('#loadError').classList.contains('hidden'),true);
   assert.equal(el('#statStars').textContent,'123');
   assert.equal(el('#readQuestion'),null);
   assert.equal(el('#quickReview').disabled,true);
   assert.equal(JSON.parse(w.localStorage.getItem('junjun_math_v12')).settings.autoRead,false);
-  assert.match(el('#version').textContent,/Build019/);
+  assert.match(el('#version').textContent,/Build020/);
   click('#exploreStart');click('#exploreCheck');assert.match(el('#exploreFeedback').textContent,/先填/);
   click('[data-explore-level="3"]');fill('#createA','3');fill('#createB','4');fill('#createC','2');click('#createPuzzle');
   assert.match(el('.explore-prompt').textContent,/🍎＋🍎＝6/);
@@ -148,6 +148,6 @@ const fill=(selector,value)=>{el(selector).value=value};
   assert.equal(el('[data-equation-field="op"]').disabled,true);
   assert.equal(el('[data-equation-field="result"]').disabled,true);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({result:'PASS',tests:['Build019 startup and catalog self-test','Build009 preservation','three-level creation and step hints','notes and HTML escaping','correction checkpoint','targeted reading coaching','independent variant entry and report','open multiple-answer and missing-condition flows','stepwise manipulative substitution','balance buttons and palette','simulated pointer drag and cleanup','undo and resume','manipulative report separate from game scores','keyboard focus'],visualRendering:'separately tested by tests/browser.cjs'},null,2));
+  console.log(JSON.stringify({result:'PASS',tests:['Build020 startup and catalog self-test','Build009 preservation','three-level creation and step hints','notes and HTML escaping','correction checkpoint','targeted reading coaching','independent variant entry and report','open multiple-answer and missing-condition flows','stepwise manipulative substitution','balance buttons and palette','simulated pointer drag and cleanup','undo and resume','manipulative report separate from game scores','keyboard focus'],visualRendering:'separately tested by tests/browser.cjs'},null,2));
   w.close();
 })().catch(error=>{w.close();console.error(error);process.exit(1)});

@@ -10,12 +10,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#2468e8">
   <title>峻峻数学大冒险 V12</title>
-  <link rel="manifest" href="./manifest.json?v=120190">
-  <link rel="stylesheet" href="./v12-style.css?v=120190">
+  <link rel="manifest" href="./manifest.json?v=120200">
+  <link rel="stylesheet" href="./v12-style.css?v=120200">
 </head>
 <body>
   <div class="sky" aria-hidden="true">
-    <span class="planet">🪐</span><span class="rocket">🚀</span>
+    
     <i class="spark s1">✦</i><i class="spark s2">★</i><i class="spark s3">✦</i>
   </div>
 
@@ -25,10 +25,10 @@
         <span class="avatar">👦🏻</span>
         <div><b>峻峻</b><small id="profileLevel">数学探索者</small></div>
       </div>
-      <div class="brand">
+      <div id="orbit" aria-hidden="true"></div><div class="brand">
         <small>峻峻</small>
         <h1>数学大冒险</h1>
-        <span id="version">V12长期版 · Build019 · 一键复习版</span>
+        <span id="version">V12长期版 · Build020 · 二上同步版</span>
       </div>
       <div class="hero-actions">
         <button id="voiceTest" aria-label="试听普通话">🔊<span>普通话</span></button>
@@ -37,7 +37,7 @@
       <div class="stats">
         <div><span>⭐</span><b id="statStars">0</b><small>星星</small></div>
         <div><span>🎯</span><b id="statAccuracy">—</b><small>首次正确</small></div>
-        <div><span>🧠</span><b id="statMastery">—</b><small>本年级进展</small></div>
+        <div><span>🧠</span><b id="statMastery">—</b><small><span id="scopeStat">同步进度</span></small></div>
         <button type="button" id="quickReview" disabled><span aria-hidden="true">🔁</span><b id="statDue">0</b><small id="dueLabel">待复习</small></button>
       </div>
       <div id="voiceStatus" class="voice-status">正在检测普通话系统语音…</div>
@@ -56,28 +56,32 @@
     <div id="updateNotice" class="system-notice hidden"><span>发现新版本，可在本轮学习结束后更新。</span><button id="applyUpdate">更新并重新载入</button></div>
 
     <section id="home" class="panel active">
+      <div class="grade-switch" role="group" aria-label="选择课程">
+        <button data-grade="2" class="active">人教版 · 二上</button><button data-grade="1">一年级复习</button>
+      </div>
+      <div class="scope-row pep"><label for="limit">课堂学到</label><select id="limit"></select></div>
       <article class="smart-plan-card">
-        <div class="smart-icon">🧠</div>
+        <span class="smart-icon" id="pilot" aria-hidden="true"></span>
         <div>
-          <small>V12智能学习建议</small>
+          <small id="focusTitle">米粒领航 · 今日任务</small>
           <h2 id="smartPlanTitle">正在分析峻峻的学习记录</h2>
           <p id="smartPlanText">根据薄弱知识点、到期复习和新课程自动安排。</p>
         </div>
         <button id="smartStart">开始今天的学习</button>
       </article>
 
-      <article class="explore-card">
-        <div><small>🍎 等量代换 · 峻峻的思维时间</small><h2>数学探索工坊</h2><p>一层代换 → 连续代换 → 反推。换种解法，也可以自己出题。</p></div>
-        <div class="explore-actions"><button id="exploreStart">开始探索</button><button id="symbolStart">等量代换完整课程</button><button id="openStart">开放思维挑战</button></div>
-        <small>不限时 · 不计入考试正确率 · 想法可以说给家长听</small>
-      </article>
-
-      <article class="lab-home-card">
-        <span aria-hidden="true">⚖️</span><div><small>Build012 · 动手理解等量关系</small><h2>峻峻的数学实验台</h2><p>把水果逐层代换，或在天平两边加减单位块。可以点按，也可以拖动。</p><button id="labStart">打开数学实验台</button><small id="labResumeNote">不限时，可撤回，操作自动保留。</small></div>
-      </article>
-
-      <article class="lab-home-card vertical-home-card"><span aria-hidden="true">🧮</span><div><small>进位 · 退位 · 逐步计算</small><h2>竖式测试</h2><p>加、减、乘、除，每组5题。数位对齐，填写完整竖式过程。</p><button id="verticalStart">开始竖式练习</button></div></article>
-
+      <section class="island pep">
+        <div class="island-head"><h2>动手数学馆</h2><small>拖一拖，试一试</small></div>
+        <div class="demo-grid">
+          <button data-demo="ruler">量一量</button><button data-demo="angle">变个角</button><button data-demo="blocks">转一转</button><button data-demo="clock">拨时钟</button>
+        </div>
+      </section>
+      <section class="island pack pep">
+        <div class="island-head"><h2>黄冈风格练习</h2><small>原创 · 每组 5 题</small></div>
+        <select aria-label="练习单元" id="packUnit"></select>
+        <div id="packLevels"><button data-tier="0">基础巩固</button><button data-tier="1">易错辨析</button><button data-tier="2">思维挑战</button></div>
+        <p id="packNote"></p>
+      </section>
       <article id="diagnosticCard" class="diagnostic-card">
         <div>🩺</div>
         <section>
@@ -87,24 +91,38 @@
         <button id="diagnosticStart">开始诊断</button>
       </article>
 
-      <div class="grade-switch" role="group" aria-label="选择年级">
-        <button data-grade="1">一年级复习</button>
-        <button data-grade="2" class="active">二年级主课程</button>
-      </div>
-
       <section class="map-section">
         <div class="section-heading">
           <div><small id="gradeEyebrow">二年级主课程</small><h2>知识星球地图</h2></div>
           <span id="courseSummary">正在读取课程…</span>
         </div>
         <div id="courseGrid" class="course-grid"></div>
+        <button class="pep launch" id="recap">总复习 · 已学单元混合练习</button>
       </section>
 
+      <article class="explore-card">
+        <div><small>🍎 等量代换 · 峻峻的思维时间</small><h2>数学探索工坊</h2><p>一层代换 → 连续代换 → 反推。换种解法，也可以自己出题。</p></div>
+        <div class="explore-actions"><button id="exploreStart">开始探索</button><button id="symbolStart">等量代换完整课程</button><button id="openStart">开放思维挑战</button></div>
+        <small>不限时 · 不计入考试正确率 · 想法可以说给家长听</small>
+      </article>
+
+      <article class="lab-home-card">
+        <span aria-hidden="true">⚖️</span><div><small>思维拓展 · 动手理解等量关系</small><h2>峻峻的数学实验台</h2><p>把水果逐层代换，或在天平两边加减单位块。可以点按，也可以拖动。</p><button id="labStart">打开数学实验台</button><small id="labResumeNote">不限时，可撤回，操作自动保留。</small></div>
+      </article>
+
+      <article class="lab-home-card vertical-home-card"><span aria-hidden="true">🧮</span><div><small>进位 · 退位 · 逐步计算</small><h2>竖式测试</h2><p>先练100以内加减法，每组5题。乘除和三位数留作拓展。</p><button id="verticalStart">开始竖式练习</button></div></article>
+
+      <section class="island" id="archive">
+        <div class="island-head"><h2>拓展与预习</h2><small>自由选择</small></div>
+        <p>保留原来的全年题库与其他范围的复习，不计入二上同步进度。</p>
+        <button id="deferred"></button><details><summary>展开全年课程</summary><div id="extraGrid"></div></details>
+      </section>
       <p id="bankSummary" class="bank-summary">正在核对外接题库…</p>
     </section>
 
     <section id="plan" class="panel">
       <div class="panel-title"><div><span>✅</span><h2>今日学习计划</h2></div><small>每天15分钟，少而准确</small></div>
+      <article class="island pep plan-menu"><h2>今天想怎么练？</h2><p>建议按 12、4、3、1 分配。后两项选做，随时可以休息。</p><div id="planChoices"><button>同步 12 题</button><button>巩固 4 题</button><button>思维 3 题</button><button>预习 1 题</button></div></article>
       <div id="dailyProgress" class="daily-progress"></div>
       <div class="plan-grid">
         <article class="plan-card review">
@@ -141,7 +159,7 @@
         <div class="question-box">
           <span class="robot">🤖</span>
           <small id="questionSkill">知识点</small>
-          <div id="questionText">题目</div>
+          <div id="questionText">题目</div><div id="imageTask"></div>
         </div>
 
         <section id="checkpointCard" class="checkpoint-card hidden">
@@ -190,6 +208,7 @@
       <article class="report-card"><h3>探索与表达记录</h3><div id="explorationReport"></div></article>
       <article class="report-card"><h3>纠错后能否独立完成？</h3><p>变式首次无提示答对才算本次通过，不等于已全面掌握。</p><button id="verificationStart">暂无待验证内容</button><div id="verificationReport"></div></article>
       <article class="report-card"><h3>分卡点引导记录</h3><div id="coachingReport"></div></article>
+      <article class="report-card"><h3>黄冈风格 · 近期练习</h3><p>按每组首次答对的题数记录，不计入二上同步进度。</p><div id="practiceReport"></div></article>
       <article class="report-card"><h3>竖式测试记录</h3><div id="verticalReport"></div></article>
       <article class="report-card"><h3>动手图示学习记录</h3><p>这是操作与观察练习，不作为独立掌握证明；文字想法不自动判分。</p><div id="manipulativeReport"></div></article>
       <article class="report-card">
@@ -218,14 +237,14 @@
     </section>
   </div>
 
-  <script src="./v12-config.js?v=120190"></script>
-  <script src="./courses.js?v=120190"></script>
-  <script src="./v12-bank-foundation.js?v=120190"></script>
-  <script src="./v12-bank-application.js?v=120190"></script>
-  <script src="./v12-bank-visual.js?v=120190"></script>
-  <script src="./v12-bank-symbol.js?v=120190"></script>
-  <script src="./v12-bank-life.js?v=120190"></script>
-  <script src="./v12-skill-map.js?v=120190"></script>
-  <script type="module" src="./v12-app.js?v=120190"></script>
+  <script src="./v12-config.js?v=120200"></script>
+  <script src="./courses.js?v=120200"></script>
+  <script src="./v12-bank-foundation.js?v=120200"></script>
+  <script src="./v12-bank-application.js?v=120200"></script>
+  <script src="./v12-bank-visual.js?v=120200"></script>
+  <script src="./v12-bank-symbol.js?v=120200"></script>
+  <script src="./v12-bank-life.js?v=120200"></script>
+  <script src="./v12-skill-map.js?v=120200"></script>
+  <script type="module" src="./v12-app.js?v=120200"></script>
 </body>
 </html>

@@ -644,6 +644,10 @@ function hiddenVisual(methodId,original){
 
 export function buildTutor(q,{stage="guided",reveal=false,hintLevel=0,mistakeEntry=null,mistakeReason=""}={}){
   const shouldReveal=reveal||stage==="teach";
+  if(q.unit&&q.hint){
+    const steps=shouldReveal?[q.hint,q.explain]:[q.hint];
+    return {methodId:"illustrated",title:q.kind,steps,methodSteps:[q.hint],allSteps:steps,visual:"",canShowMore:false,speech:steps.join("。"),checkpoint:null};
+  }
   let lesson;
   if(isSymbolSubstitutionQuestion(q))lesson=symbolLesson(q);
   else lesson=arithmeticLesson(q,shouldReveal)||profileLesson(q,profileFor(q));

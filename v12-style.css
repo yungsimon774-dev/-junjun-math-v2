@@ -297,3 +297,113 @@ button:focus-visible,input:focus-visible{outline:4px solid #ffd84d;outline-offse
 #quickReview:focus-visible{outline:3px solid #ffed73;outline-offset:2px}
 #quickReview:disabled{cursor:default;opacity:1}
 #quickReview small{white-space:nowrap}
+
+/* 二上星球地图 */
+body{background:linear-gradient(#3142b2,#4077e7 550px,#94e6ff 1200px,#daf7ff 2500px,#e9f2ff)}
+.hero{background:radial-gradient(ellipse at 38% 45%,#398ff7 0,#285de1 46%,#3434a1);border-color:#b9dcff}
+.hero:before{background-image:radial-gradient(#eafaff 1.25px,transparent 1.7px),radial-gradient(#fff 1px,transparent 1.4px);background-size:73px 61px,47px 83px;background-position:5px 8px,24px 35px}
+.brand>small{font-size:21px;color:#fff;letter-spacing:4px;-webkit-text-stroke:0;text-shadow:0 2px 2px #0f409a}
+.brand h1{font-size:clamp(30px,10.6vw,69px);color:#ffe676;-webkit-text-stroke:0;text-shadow:0 2px #e28b18,0 5px #173a95,0 8px 16px #1a3b8c66;letter-spacing:1px}
+.brand>span{font-size:11px;padding:5px 10px;margin-top:13px;border:1px solid #a1c9ff}
+.brand{margin:17px 0 15px;pointer-events:none}
+#orbit{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#orbit i{position:absolute;left:24%;top:25%;color:#fff6a9;font-size:23px;animation:starlight 3.6s ease-in-out infinite}
+#orbit i:nth-last-child(2){top:37%;left:85%;animation-delay:-2s}
+#orbit i:last-child{top:28%;left:69%;animation-delay:-1s}
+.orbit-planet{position:absolute;left:2%;top:25%;width:19%;max-width:150px;animation:drift 7s infinite ease-in-out}
+.orbit-comet{position:absolute;right:6%;top:21%;color:#fff2aa;font-size:clamp(27px,8vw,62px);animation:cometFly 6s infinite ease-in-out}
+@keyframes cometFly{0%,60%{opacity:0;transform:translate(40px,-45px)}70%{opacity:1}95%,100%{opacity:0;transform:translate(-40px,30px)}}
+@keyframes starlight{50%{opacity:.4;transform:scale(.65) rotate(45deg)}}
+@keyframes drift{50%{transform:translateY(-6px) rotate(6deg)}}
+@keyframes blink{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.12)}}
+@keyframes flare{50%{transform:scaleY(.73)}}
+@keyframes arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#pilot{display:block;align-self:center;margin:0 -9px 0 -15px;width:clamp(100px,21vw,150px);font-size:0;animation:drift 4s infinite ease-in-out}
+#pilot svg{overflow:visible;filter:drop-shadow(0 6px 6px #1678c43b)}
+.blink,.flame{transform-box:fill-box;transform-origin:center}
+.blink{animation:blink 4s infinite}.flame{transform-origin:top;animation:flare .44s infinite}
+.stats #scopeStat{font-size:inherit}
+.hero{min-height:0}
+.stats{background:#21268d75;border-color:#9db5ff;border-width:2px}
+.stats small,.nav-button{font-size:12px}
+.hero .voice-status{margin:8px auto 0;padding:3px 6px;font-size:10px;background:none;color:#e2edff}
+.main-nav{margin-bottom:12px}
+.grade-switch{margin:8px 0 0;border-radius:20px 20px 0 0;background:#f0f6ff;border:0;padding:7px 9px}
+.grade-switch button{font-size:14px;min-height:40px;padding:6px}
+.grade-switch button.active{background:linear-gradient(#4a95fd,#325ace);box-shadow:0 3px 0 #233d9f}
+.scope-row{display:flex;gap:12px;align-items:center;font-weight:800;font-size:14px;background:#f0f6ff;padding:7px 14px 14px;border-radius:0 0 20px 20px;margin-bottom:12px}
+.scope-row label{white-space:nowrap}
+.scope-row select,.pack select{font:inherit;border:1px solid #bfd3f0;min-width:0;border-radius:12px;flex:1;max-width:100%;color:#1d4e9b;background:white;padding:10px;font-weight:700}
+.yearOne .pep{display:none!important}.yearOne .grade-switch{border-radius:18px;margin-bottom:14px}
+.smart-plan-card{background:linear-gradient(125deg,#cff9ff,#fcfcff 62%,#e6e3ff);border-width:2px;gap:12px}
+.smart-plan-card button{min-height:47px}
+.island{padding:20px;border:2px solid white;border-radius:24px;margin:14px 0;background:#f8fcff;box-shadow:0 8px 18px #1f418126}
+.island-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+.island h2{font-size:19px;margin:0;font-weight:900}
+.island small{font-size:12px;font-weight:700;color:#536992}
+.island p,.demo-board p{font-size:13px;color:#536387;line-height:1.6;margin:12px 0 0}
+.demo-grid,#planChoices,#packLevels,#demoActions,#extraGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.demo-grid button,#planChoices button,#packLevels button,#demoActions button,#extraGrid button,#deferred,.launch{background:#e7efff;border:0;padding:12px 4px;color:#20417c;font:inherit;font-size:14px;font-weight:850;border-radius:16px;min-height:44px;box-shadow:0 3px #cbddff}
+.demo-grid span{display:grid;place-items:center;height:65px;margin-bottom:4px}
+.demo-grid svg{max-height:100%;height:100%;width:100%;overflow:visible}
+.demo-grid button{overflow:hidden;padding-top:5px}
+.demo-grid button:nth-child(1){background:#fff2c5;box-shadow:0 3px #ffce67}
+.demo-grid button:nth-child(1) svg{transform:rotate(-23deg) scale(1.06)}
+.demo-grid button:nth-child(2){background:#e4f9ee;box-shadow:0 3px #96ded2}
+.demo-grid button:nth-child(3){background:#efeaff;box-shadow:0 3px #cebdfa}
+.demo-grid button:active,#packLevels button:active{transform:translateY(3px);box-shadow:none}
+.demo-grid button:hover span{animation:drift 1s ease-in-out}
+.pack{background:linear-gradient(110deg,#fff8db,#fffcf4)}
+.pack select{width:100%;font-size:15px;margin-bottom:12px}
+#packLevels,#demoActions{grid-template-columns:repeat(3,1fr)}
+#packLevels button{color:white;background:#167966;box-shadow:0 3px #0b5944}
+#packLevels button:nth-child(2){background:#315eca;box-shadow:0 3px #18367b}
+#packLevels button:nth-child(3){background:#8446bd;box-shadow:0 3px #542980}
+#planChoices,#extraGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:13px}
+#archive summary{cursor:pointer;font-weight:850;padding:17px 0 0}
+#deferred,.launch{margin-top:14px;width:100%}
+.launch{background:#245cd0;color:#fff;box-shadow:0 4px #1c4196}
+#experiment{display:flex;justify-content:center;align-items:center;min-height:170px;border-radius:20px;padding:12px;background:#f1f9ff}
+#experiment svg{max-height:210px;max-width:100%;min-width:0}
+#experiment svg:nth-child(2){width:36%;animation:arrive .3s ease-out}
+.demo-board{text-align:center}
+.demo-board label{display:block;font-size:14px}
+#reading{display:block;font-weight:900;font-size:22px;color:#2153b9;margin:12px 0}
+#range{width:95%;height:40px;accent-color:#3768ea;margin-bottom:8px}
+#imageTask{line-height:0;animation:arrive .26s ease-out}
+#imageTask:empty{display:none}
+#imageTask svg,#tutorVisual svg,.mistake-item svg,.feedback-solution svg{max-width:100%;width:310px;max-height:167px;margin:4px auto;display:block}
+.mistake-item svg,.feedback-solution svg{max-height:102px}
+.question-box #questionText{font-size:clamp(20px,4.6vw,29px);line-height:1.45;letter-spacing:0}
+.question-box .robot{animation:none;font-size:41px;top:-21px}
+body:has(#game.active) #orbit *,body:has(#game.active) .sky *{animation-play-state:paused}
+body.calm *,body.calm *:before,body.calm *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:540px){
+ .island{padding:14px 12px}.island h2{font-size:18px}
+ .demo-grid,#packLevels{gap:6px}.demo-grid span{height:52px}
+ .demo-grid button,#packLevels button{font-size:13px}
+ .orbit-planet{top:21%;left:3%;width:17%}
+ .stats small{font-size:10px}.nav-button{font-size:11px}
+ .main-nav{padding:6px}.nav-button{padding:7px 0}
+ .smart-plan-card h2{font-size:19px}.smart-plan-card{padding:13px}
+ .brand>small{font-size:19px}
+ .question-box{padding:24px 10px 11px}
+ .scope-row select{font-size:14px}
+}
+
+.demo-grid span{display:flex;align-items:center;justify-content:center;min-height:0}
+.demo-grid span svg{width:100%;height:100%;max-height:52px}
+.island .demo-grid button[data-demo=clock] svg{width:48px;height:48px}
+.focus-mode-active #offlineStatus,.focus-mode-active #updateNotice{display:none}
+#offlineStatus.ready{font-size:12px;background:#e4fff7;padding:8px 12px;border-color:#a9eddf;color:#236556}
+.game-card.illustrated .choice-grid{grid-template-columns:1fr 1fr}
+.game-card.illustrated .choice-button{font-size:19px;min-height:52px;padding:9px 4px}
+#experiment svg:nth-child(2){flex-shrink:0;width:40%}
+#experiment svg:first-child:not(:only-child){width:60%}
+@media(max-width:410px){.game-card .game-head h2{font-size:18px}.game-card{padding:12px}.island-head small{font-size:11px}}
+@keyframes happyHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) rotate(-12deg)}75%{transform:rotate(10deg)}}
+.solved .robot{animation:happyHop .6s ease-out}
+#experiment svg{overflow:visible}
+#gameCard.illustrated #gameTitle{font-size:17px}
+@media(prefers-reduced-motion:reduce){.solved .robot{animation:none}}

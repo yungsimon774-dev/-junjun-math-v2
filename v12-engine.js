@@ -1,6 +1,6 @@
-import {hasSecureEvidence} from "./v12-progress.js?v=120190";
+import {hasSecureEvidence} from "./v12-progress.js?v=120200";
 
-import {eligibleVariant,verificationOutcome} from "./v12-verification.js?v=120190";
+import {eligibleVariant,verificationOutcome} from "./v12-verification.js?v=120200";
 
 const courses=Array.isArray(window.MATH_COURSES)?window.MATH_COURSES:[];
 const banks=window.MATH_QUESTIONS||{};
@@ -583,7 +583,7 @@ export class LearningEngine{
     for(const task of this.store.state.verificationTasks||[]){
       if(task.status==="passed")continue;
       const source=this.getQuestion(task.sourceQid);
-      if(!source)continue;
+      if(!source||(this.accepts&&!this.accepts(source)))continue;
       const excluded=new Set([...items.map(row=>row.question.qid),task.variantQid,...(task.history||[]).map(row=>row.qid)].filter(Boolean));
       const variant=this.verificationVariant(source,excluded);
       if(!variant){task.status="unavailable";continue}
@@ -1119,7 +1119,7 @@ export class LearningEngine{
         skillResults[skillId].attempts++;
         if(result.firstCorrect)skillResults[skillId].correct++;
       }
-      state.diagnostic={completed:true,grade:state.profile.grade,date:Date.now(),score:summary.score,skills:skillResults};
+      state.diagnostic={completed:true,pepUnit:session.pepUnit||0,grade:session.course.grade||state.profile.grade,date:Date.now(),score:summary.score,skills:skillResults};
     }
     this.store.save();
   }
