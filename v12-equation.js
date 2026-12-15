@@ -1,5 +1,5 @@
-import {answerDescriptor,parseNumericAnswer,normalizeExpression} from './v12-engine.js?v=120170';
-import {extractArithmetic,extractEquations} from './v12-tutor.js?v=120170';
+import {answerDescriptor,parseNumericAnswer,normalizeExpression} from './v12-engine.js?v=120190';
+import {extractArithmetic,extractEquations} from './v12-tutor.js?v=120190';
 
 // Use only a verified calculation path, never accept an arbitrary equality
 // merely because its result happens to match the question's answer.

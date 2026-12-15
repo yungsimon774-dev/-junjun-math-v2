@@ -1,4 +1,4 @@
-const RELEASE='120181';
+const RELEASE='120190';
 const CACHE='junjun-math-release-'+RELEASE;
 const COMPLETE=new URL('./__release_complete__',self.registration.scope).href;
 const digest=async buffer=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -19,7 +19,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   await cache.put(COMPLETE,new Response(RELEASE));
 })()));
 // Existing tabs keep their worker and cache; an update is adopted on navigation.
-self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE')self.skipWaiting()});
+self.addEventListener('message',event=>{if(event.data?.type==='VERSION')event.ports[0]?.postMessage(RELEASE);
+  if(event.data?.type==='ACTIVATE')event.waitUntil(self.skipWaiting())});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   clients.forEach(client=>client.postMessage({type:'OFFLINE_READY',release:RELEASE}));
@@ -28,7 +29,7 @@ self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
   if(url.origin!==self.location.origin||!url.pathname.startsWith(new URL(self.registration.scope).pathname))return;
-  if(url.searchParams.has('v')&&url.searchParams.get('v')!==RELEASE)return;
+  if(event.request.mode!=='navigate'&&url.searchParams.has('v')&&url.searchParams.get('v')!==RELEASE)return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     const complete=await cache.match(COMPLETE);

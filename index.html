@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#2468e8">
   <title>峻峻数学大冒险 V12</title>
-  <link rel="manifest" href="./manifest.json?v=120181">
-  <link rel="stylesheet" href="./v12-style.css?v=120181">
+  <link rel="manifest" href="./manifest.json?v=120190">
+  <link rel="stylesheet" href="./v12-style.css?v=120190">
 </head>
 <body>
   <div class="sky" aria-hidden="true">
@@ -28,7 +28,7 @@
       <div class="brand">
         <small>峻峻</small>
         <h1>数学大冒险</h1>
-        <span id="version">V12长期版 · Build018.1 · 基础计算直接答题版</span>
+        <span id="version">V12长期版 · Build019 · 一键复习版</span>
       </div>
       <div class="hero-actions">
         <button id="voiceTest" aria-label="试听普通话">🔊<span>普通话</span></button>
@@ -38,7 +38,7 @@
         <div><span>⭐</span><b id="statStars">0</b><small>星星</small></div>
         <div><span>🎯</span><b id="statAccuracy">—</b><small>首次正确</small></div>
         <div><span>🧠</span><b id="statMastery">—</b><small>本年级进展</small></div>
-        <div><span>🔁</span><b id="statDue">0</b><small>待复习</small></div>
+        <button type="button" id="quickReview" disabled><span aria-hidden="true">🔁</span><b id="statDue">0</b><small id="dueLabel">待复习</small></button>
       </div>
       <div id="voiceStatus" class="voice-status">正在检测普通话系统语音…</div>
     </header>
@@ -218,14 +218,14 @@
     </section>
   </div>
 
-  <script src="./v12-config.js?v=120181"></script>
-  <script src="./courses.js?v=120181"></script>
-  <script src="./v12-bank-foundation.js?v=120181"></script>
-  <script src="./v12-bank-application.js?v=120181"></script>
-  <script src="./v12-bank-visual.js?v=120181"></script>
-  <script src="./v12-bank-symbol.js?v=120181"></script>
-  <script src="./v12-bank-life.js?v=120181"></script>
-  <script src="./v12-skill-map.js?v=120181"></script>
-  <script type="module" src="./v12-app.js?v=120181"></script>
+  <script src="./v12-config.js?v=120190"></script>
+  <script src="./courses.js?v=120190"></script>
+  <script src="./v12-bank-foundation.js?v=120190"></script>
+  <script src="./v12-bank-application.js?v=120190"></script>
+  <script src="./v12-bank-visual.js?v=120190"></script>
+  <script src="./v12-bank-symbol.js?v=120190"></script>
+  <script src="./v12-bank-life.js?v=120190"></script>
+  <script src="./v12-skill-map.js?v=120190"></script>
+  <script type="module" src="./v12-app.js?v=120190"></script>
 </body>
 </html>

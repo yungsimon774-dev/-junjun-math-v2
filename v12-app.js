@@ -1,18 +1,18 @@
-import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120170';
-import {mountVertical} from './v12-vertical-view.js?v=120170';
-import {restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120170';
-import {equationPlan,checkEquationPlan} from './v12-equation.js?v=120170';
-import {V12Store,today} from "./v12-store.js?v=120170";
-import {LearningEngine,answerDescriptor,compareAnswer,normalizeExpression} from "./v12-engine.js?v=120180";
-import {buildTutor,escapeHTML} from "./v12-tutor.js?v=120170";
+import {screenKeyboardHTML,mountScreenKeyboard} from './v12-screen-keyboard.js?v=120190';
+import {mountVertical} from './v12-vertical-view.js?v=120190';
+import {restoreVerticalRound,verticalSummary} from './v12-vertical.js?v=120190';
+import {equationPlan,checkEquationPlan} from './v12-equation.js?v=120190';
+import {V12Store,today} from "./v12-store.js?v=120190";
+import {LearningEngine,answerDescriptor,compareAnswer,normalizeExpression} from "./v12-engine.js?v=120190";
+import {buildTutor,escapeHTML} from "./v12-tutor.js?v=120190";
 
-import {independentSummary,REFLECTIONS,reflectionSummary} from "./v12-progress.js?v=120170";
-import {createExploration,checkExploration} from "./v12-explore.js?v=120170";
+import {independentSummary,REFLECTIONS,reflectionSummary} from "./v12-progress.js?v=120190";
+import {createExploration,checkExploration} from "./v12-explore.js?v=120190";
 
-import {verificationLabel} from "./v12-verification.js?v=120170";
-import {createOpenChallenge,checkOpenChallenge} from "./v12-open.js?v=120170";
-import {mountLab} from "./v12-lab-view.js?v=120170";
-import {initOffline} from "./v12-offline.js?v=120170";
+import {verificationLabel} from "./v12-verification.js?v=120190";
+import {createOpenChallenge,checkOpenChallenge} from "./v12-open.js?v=120190";
+import {mountLab} from "./v12-lab-view.js?v=120190";
+import {initOffline} from "./v12-offline.js?v=120190";
 
 const $=selector=>document.querySelector(selector);
 const $$=selector=>[...document.querySelectorAll(selector)];
@@ -131,7 +131,12 @@ function header(){
   $("#statStars").textContent=state.stats.stars;
   $("#statAccuracy").textContent=state.stats.attempts?accuracy+"%":"—";
   $("#statMastery").textContent=state.stats.attempts?mastery+"%":"—";
-  $("#statDue").textContent=engine.dueReviews().length;
+  const due=engine.dueReviews().length;
+  const resume=session?.type==="review"&&!session.completedAt;
+  $("#statDue").textContent=due;
+  $("#quickReview").disabled=!due&&!resume;
+  $("#dueLabel").textContent=resume?"继续复习 ›":due?"去复习 ›":"待复习";
+  $("#quickReview").setAttribute("aria-label",resume?"继续本轮复习":due?"待复习 "+due+" 题，开始复习":"暂无待复习题");
   $("#profileLevel").textContent=mastery>=85?"数学小导师":mastery>=65?"数学闯关者":state.stats.attempts?"数学探索者":"数学新星";
 }
 
@@ -177,7 +182,7 @@ function renderHome(){
   }).join("");
   $$(".course-card").forEach(button=>button.onclick=()=>showCourseChoice(button.dataset.course));
   const stats=engine.bankStats();
-  $("#bankSummary").textContent=`Build017题库审计：${stats.courses}个课程 · ${stats.rawQuestions.toLocaleString()}道原题 · 去除${stats.exactDuplicatesRemoved.toLocaleString()}道完全重复题 · ${stats.questions.toLocaleString()}道有效题 · ${stats.templates}种结构 · ${stats.fillable.toLocaleString()}道可防猜 · ${stats.repairedQuestions.toLocaleString()}道旧题语义已校正`;
+  $("#bankSummary").textContent=`题库核对：${stats.courses}个课程 · ${stats.rawQuestions.toLocaleString()}道原题 · 去除${stats.exactDuplicatesRemoved.toLocaleString()}道完全重复题 · ${stats.questions.toLocaleString()}道有效题 · ${stats.templates}种结构 · ${stats.fillable.toLocaleString()}道可防猜 · ${stats.repairedQuestions.toLocaleString()}道旧题语义已校正`;
 }
 
 function showCourseChoice(courseId){
@@ -298,6 +303,7 @@ function beginSession(){
   if(!session||!session.items.length){alert("暂时没有可练习的题目");return}
   itemIndex=0;
   sessionResults=[];
+  header();
   $("#emptyGame").classList.add("hidden");
   $("#gameCard").classList.remove("hidden");
   navigate("game");
@@ -949,6 +955,14 @@ function bindEvents(){
     store.save();
     renderAll();
   });
+  $("#quickReview").onclick=()=>{
+    if(session&&!session.completedAt){
+      if(session.type==="review"){navigate("game");return}
+      if(!confirm("当前练习还没做完。已答的题目会保留，确定切换到复习吗？"))return;
+    }
+    if(!engine.dueReviews().length){header();return}
+    startReview();
+  };
   $("#smartStart").onclick=smartStart;
   $("#diagnosticStart").onclick=startDiagnostic;
   $("#reviewStart").onclick=()=>{
@@ -1080,7 +1094,7 @@ function init(){
   }
   bindEvents();
   renderStorageStatus();
-  initOffline();
+  initOffline(()=>Boolean(session&&!session.completedAt));
   loadVoices();
   if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
   renderAll();
